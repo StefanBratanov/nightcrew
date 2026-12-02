@@ -7,8 +7,8 @@
   <img src="https://img.shields.io/badge/license-MIT-F0D7FF?style=flat-square&labelColor=26282B" alt="MIT licence">
 </p>
 
-Nightcrew keeps a Windows laptop awake with the lid closed while Claude Code or
-Codex works. When the work stops, it puts your power settings back and the
+Nightcrew keeps a Windows laptop awake with the lid closed while Claude Code,
+Codex or Grok Build works. When the work stops, it puts your power settings back and the
 laptop sleeps as usual. With no agent at work, the lid works as usual.
 
 It is one 1.7 MB exe in the tray. It uses less than 1% of one CPU core. There
@@ -39,8 +39,8 @@ gh attestation verify .\nightcrew.exe -R leikauskas/nightcrew
 
 <img src="docs/assets/night.png" alt="One night in four steps: an agent starts, you close the lid, the work ends, it sleeps" width="100%">
 
-1. **An agent starts.** Every 10 seconds, Nightcrew looks for a Claude Code or
-   Codex session file that grows, a build or script that an agent started, or
+1. **An agent starts.** Every 10 seconds, Nightcrew looks for a Claude Code,
+   Codex or Grok Build session file that grows, a build or script that an agent started, or
    high GPU use by an agent or its tools. It also reads the Claude Code status
    files in `~\.claude\sessions`, so a long, quiet command counts too. The
    lantern lights up.
@@ -105,7 +105,7 @@ the laptop awake, the battery, and what happens when the work stops.
 <details>
 <summary><b>Other agents and advanced settings</b></summary>
 
-Nightcrew detects Claude Code and Codex. For another agent, use **Hold awake**,
+Nightcrew detects Claude Code, Codex and Grok Build. For another agent, use **Hold awake**,
 or add the agent to the settings file:
 
 1. Quit Nightcrew.
@@ -133,9 +133,9 @@ To see what Nightcrew would do without changes, quit Nightcrew, run
 | `LockOnLidClose` | true | Lock the PC when the lid closes |
 | `StartAtLogin` | true | Start Nightcrew when you sign in |
 | `DryRun` | false | Log what Nightcrew would do, but do nothing |
-| `TranscriptRoots` | Claude Code and Codex folders | Folders with session files to watch |
+| `TranscriptRoots` | Claude Code, Codex and Grok Build folders | Folders with session files to watch |
 | `IgnorePathContains` | `claude-mem-observer` | Ignore session files whose path contains this |
-| `AgentProcessNames` | `claude`, `codex` | Agent processes. Programs they start count as agent tools |
+| `AgentProcessNames` | `claude`, `codex`, `grok` | Agent processes. Programs they start count as agent tools |
 | `SelfCpuAgentNames` | `codex` | Agents whose own CPU use counts |
 | `SelfCpuPercent` | 2 | CPU limit for those agents, % of one core |
 | `ToolCpuPercent` | 10 | CPU limit for agent tools, % of one core |

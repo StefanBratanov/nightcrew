@@ -139,6 +139,28 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Agent_lists_saved_with_the_old_defaults_gain_grok() // a v0.3.1 user
+    {
+        var settings = SettingsStore.Load(WriteSettings(
+            "{\"TranscriptRoots\":[\"%USERPROFILE%\\\\.claude\\\\projects\",\"%USERPROFILE%\\\\.codex\\\\sessions\"]," +
+            "\"AgentProcessNames\":[\"claude\",\"codex\"]}"));
+
+        Assert.Equal(new Settings().TranscriptRoots, settings.TranscriptRoots);
+        Assert.Contains(@"%USERPROFILE%\.grok\sessions", settings.TranscriptRoots);
+        Assert.Equal(["claude", "codex", "grok"], settings.AgentProcessNames);
+    }
+
+    [Fact]
+    public void Agent_lists_changed_by_hand_are_kept()
+    {
+        var settings = SettingsStore.Load(WriteSettings(
+            "{\"TranscriptRoots\":[\"%USERPROFILE%\\\\.claude\\\\projects\"],\"AgentProcessNames\":[\"claude\",\"codex\",\"gemini\"]}"));
+
+        Assert.Equal([@"%USERPROFILE%\.claude\projects"], settings.TranscriptRoots);
+        Assert.Equal(["claude", "codex", "gemini"], settings.AgentProcessNames);
+    }
+
+    [Fact]
     public void Load_reports_whether_the_file_was_created()
     {
         var path = Path.Combine(_dir, "settings.json");

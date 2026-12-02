@@ -48,6 +48,39 @@ public sealed class HolderTests
     }
 
     [Fact]
+    public void A_grok_session_counts_once_for_all_its_files()
+    {
+        const string grokRoot = @"C:\Users\w\.grok\sessions";
+        var session = $@"{grokRoot}\C%3A%5CDev%5Capp\01a2";
+        string[] files = [$@"{session}\events.jsonl", $@"{session}\updates.jsonl", $@"{session}\chat_history.jsonl",
+            $@"{grokRoot}\C%3A%5CDev%5Capp\prompt_history.jsonl"];
+        var scanner = new FakeScanner();
+        var signal = new TranscriptSignal(scanner, [ClaudeRoot, grokRoot], [], Window);
+        foreach (var file in files) scanner.Files[file] = 10;
+        signal.Sample(At(0));
+
+        foreach (var file in files) scanner.Files[file] = 20;
+        Assert.True(signal.Sample(At(10)));
+
+        Assert.Equal([new Holder("Grok", "1 session")], signal.Holders);
+    }
+
+    [Fact]
+    public void Grok_prompt_history_alone_is_busy_without_a_session()
+    {
+        const string grokRoot = @"C:\Users\w\.grok\sessions";
+        var history = $@"{grokRoot}\C%3A%5CDev%5Capp\prompt_history.jsonl";
+        var scanner = new FakeScanner();
+        var signal = new TranscriptSignal(scanner, [grokRoot], [], Window);
+        scanner.Files[history] = 10;
+        signal.Sample(At(0));
+        scanner.Files[history] = 20;
+
+        Assert.True(signal.Sample(At(10)));
+        Assert.Empty(signal.Holders);
+    }
+
+    [Fact]
     public void Transcripts_under_a_user_added_root_are_labelled_with_its_folder_name()
     {
         var scanner = new FakeScanner();

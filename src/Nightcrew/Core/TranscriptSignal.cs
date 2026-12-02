@@ -36,7 +36,7 @@ public sealed class TranscriptSignal(IFileScanner scanner, IReadOnlyList<string>
             if (previous.TryGetValue(file.Key, out var before) && file.Value <= before) continue;
             if (!busy) LastChangedPath = file.Key;
             busy = true;
-            _grewAt[file.Key] = now;
+            if (SessionOf(file.Key) is { } session) _grewAt[session] = now;
         }
 
         foreach (var stale in _grewAt.Where(pair => now - pair.Value > _window).Select(pair => pair.Key).ToList())
@@ -52,10 +52,25 @@ public sealed class TranscriptSignal(IFileScanner scanner, IReadOnlyList<string>
             .Select(group => new Holder(group.Key, group.Count() == 1 ? "1 session" : $"{group.Count()} sessions"))
             .ToList();
 
+    /// <summary>
+    /// The session a file belongs to. Grok Build writes several files per session in
+    /// <c>sessions\&lt;folder&gt;\&lt;id&gt;\</c>, so the id folder is the session; its per-folder prompt history is
+    /// not a session. Other agents write one file per session.
+    /// </summary>
+    private static string? SessionOf(string path)
+    {
+        const string grok = @"\.grok\sessions\";
+        var at = path.IndexOf(grok, StringComparison.OrdinalIgnoreCase);
+        if (at < 0) return path;
+        var parts = path.Substring(at + grok.Length).Split('\\');
+        return parts.Length >= 3 ? path.Substring(0, at + grok.Length) + parts[0] + @"\" + parts[1] : null;
+    }
+
     private string LabelFor(string path)
     {
         if (path.IndexOf(@"\.claude\", StringComparison.OrdinalIgnoreCase) >= 0) return "Claude Code";
         if (path.IndexOf(@"\.codex\", StringComparison.OrdinalIgnoreCase) >= 0) return "Codex";
+        if (path.IndexOf(@"\.grok\", StringComparison.OrdinalIgnoreCase) >= 0) return "Grok";
         foreach (var root in roots)
         {
             var expanded = Environment.ExpandEnvironmentVariables(root).TrimEnd('\\', '/');

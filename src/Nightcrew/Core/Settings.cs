@@ -47,9 +47,9 @@ public sealed class Settings
     private void OnDeserialized(StreamingContext context)
     {
         var defaults = new Settings();
-        TranscriptRoots = Clean(TranscriptRoots, defaults.TranscriptRoots);
+        TranscriptRoots = Upgrade(Clean(TranscriptRoots, defaults.TranscriptRoots), BeforeGrokTranscriptRoots, defaults.TranscriptRoots);
         IgnorePathContains = Clean(IgnorePathContains, defaults.IgnorePathContains);
-        AgentProcessNames = Clean(AgentProcessNames, defaults.AgentProcessNames);
+        AgentProcessNames = Upgrade(Clean(AgentProcessNames, defaults.AgentProcessNames), BeforeGrokAgentProcessNames, defaults.AgentProcessNames);
         SelfCpuAgentNames = Clean(SelfCpuAgentNames, defaults.SelfCpuAgentNames);
         LeaveAlone = Clean(LeaveAlone, defaults.LeaveAlone);
         LeaveAloneLabels ??= defaults.LeaveAloneLabels;
@@ -65,6 +65,14 @@ public sealed class Settings
         BatteryFloorPercent = Clamp(BatteryFloorPercent, 0, 90);
         LidClosedCapHours = Clamp(LidClosedCapHours, 0, 48);
     }
+
+    // The defaults before Grok Build. Nightcrew saves every key, so a list still equal to an old default is upgraded.
+    private static readonly string[] BeforeGrokTranscriptRoots = [@"%USERPROFILE%\.claude\projects", @"%USERPROFILE%\.codex\sessions"];
+    private static readonly string[] BeforeGrokAgentProcessNames = ["claude", "codex"];
+
+    /// <summary>A list the user never changed gets the current default; a changed list stays as it is.</summary>
+    private static string[] Upgrade(string[] list, string[] oldDefault, string[] newDefault) =>
+        list.SequenceEqual(oldDefault, StringComparer.OrdinalIgnoreCase) ? newDefault : list;
 
     /// <summary>A null list gets its default; a null element in a list is dropped.</summary>
     private static string[] Clean(string[]? list, string[] fallback) =>
@@ -84,9 +92,9 @@ public sealed class Settings
         LockOnLidClose = true;
         StartAtLogin = true;
         DryRun = false;
-        TranscriptRoots = [@"%USERPROFILE%\.claude\projects", @"%USERPROFILE%\.codex\sessions"];
+        TranscriptRoots = [@"%USERPROFILE%\.claude\projects", @"%USERPROFILE%\.codex\sessions", @"%USERPROFILE%\.grok\sessions"];
         IgnorePathContains = ["claude-mem-observer"];
-        AgentProcessNames = ["claude", "codex"];
+        AgentProcessNames = ["claude", "codex", "grok"];
         SelfCpuAgentNames = ["codex"];
         SelfCpuPercent = 2;
         ToolCpuPercent = 10;
